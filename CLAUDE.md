@@ -17,6 +17,9 @@ Flujo de trabajo: Spec Driven Design con skills `/spec` y `/spec-impl` de [Kleri
 - `npm run lint` — ESLint (flat config, `eslint-config-next` core-web-vitals + typescript)
 - No hay framework de tests configurado.
 
+## Skills
+- Usa siempre /frontend-design para diseñar la interfaz de usuario.
+
 ## Stack y particularidades
 
 - Next.js 16.5 (App Router), React 19.3, TypeScript, Tailwind CSS v4. Versiones nuevas: consultar `node_modules/next/dist/docs/` antes de escribir código (ver AGENTS.md).
