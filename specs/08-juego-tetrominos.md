@@ -1,6 +1,6 @@
 # SPEC 08 — Juego real TETROMINÓS
 
-> **Estado:** aprobado
+> **Estado:** implementado
 > **Depende de:** SPEC 05, SPEC 06, SPEC 07
 > **Fecha:** 2026-12-06
 > **Objetivo:** Hacer jugable `/juegos/tetrominos/jugar` portando `references/templates/started-games/03-tetris/game.js` a un engine TypeScript montado en el CRT, registrado en el catálogo `games` (reemplaza la entrada mock `caida`) y con puntajes guardados en el leaderboard existente.
