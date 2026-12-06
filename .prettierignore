@@ -5,3 +5,4 @@ package-lock.json
 public
 tsconfig.tsbuildinfo
 .playwright-mcp
+lib/supabase/database.types.ts
