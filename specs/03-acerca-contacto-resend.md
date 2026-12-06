@@ -28,14 +28,14 @@ SPEC 02 dejó fuera la página About/Contacto y el link "Acerca de" del Nav porq
   - Validación manual en servidor: `trim` de los 3 campos; todos obligatorios; email con regex simple; nombre ≤ 60 caracteres, email ≤ 254, mensaje ≤ 2000.
   - Honeypot: campo oculto `website` (fuera de pantalla, `tabIndex={-1}`, `autoComplete="off"`, `aria-hidden`). Si llega con valor → devuelve éxito sin enviar correo.
   - Envío con SDK `resend`:
-    - `from`: `process.env.CONTACT_FROM_EMAIL ?? "Arcade Vault <onboarding@resend.dev>"`.
+    - `from`: `process.env.CONTACT_FROM_EMAIL || "Arcade Vault <onboarding@resend.dev>"` (`||`: valor vacío en `.env.local` usa el default).
     - `to`: `process.env.CONTACT_TO_EMAIL`.
     - `replyTo`: correo del usuario.
     - `subject`: `[Arcade Vault] Mensaje de {nombre}`.
     - `text`: texto plano con nombre, correo y mensaje. Sin HTML.
   - Sin `RESEND_API_KEY` o sin `CONTACT_TO_EMAIL` → `console.error` en servidor y error al usuario "SERVICIO DE CORREO NO CONFIGURADO". El build no falla.
   - Error devuelto por Resend o excepción → `console.error` y error al usuario "NO SE PUDO ENVIAR. INTÉNTALO DE NUEVO.".
-- Variables de entorno nuevas (solo servidor, nunca `NEXT_PUBLIC_`): `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` (opcional). Documentadas en `README.md` (sección "Variables de entorno"); valores reales en `.env.local` (ya ignorado por `.gitignore`).
+- Variables de entorno nuevas (solo servidor, nunca `NEXT_PUBLIC_`): `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` (opcional). Documentadas en `README.md` (sección "Variables de entorno") y en `.env.template` (claves vacías, commiteado); valores reales en `.env.local` (ignorado por `.gitignore`).
 - Dependencia nueva: `resend`.
 - Scroll-reveal reutilizando `components/reveal-observer.tsx` de SPEC 02.
 - Nav (desktop y panel móvil): link "Acerca de" → `/acerca`, después de "Salón de la Fama"; activo solo en `/acerca`.
@@ -127,7 +127,7 @@ interface Highlight { i: HighlightKind; t: string; c: AccentColor } // AccentCol
 - **Sí:** sin key → error visible y build OK. Fallo explícito en lugar de éxito falso que oculte mala configuración.
 - **No:** simular éxito sin key en dev. Esconde errores de configuración.
 - **Sí:** reutilizar `RevealObserver` y portar CSS a `app/globals.css`. Convenciones de SPEC 02.
-- **Sí:** variables documentadas en `README.md`, no en `.env.example`. `.gitignore` ignora `.env*`.
+- **Sí:** variables documentadas en `README.md` y en `.env.template` (claves vacías). `.gitignore` ignora `.env*` salvo `!.env.template`. Cambio durante la implementación: el repo ya tenía `.env.template` permitido en `.gitignore`.
 
 ## Riesgos
 
