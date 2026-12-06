@@ -61,6 +61,15 @@ export const FALLBACK_GAMES: Game[] = [
     cover: "cover-bricks",
     color: "cyan",
   },
+  {
+    id: "serpentina",
+    title: "SERPENTINA",
+    short: "Crece sin morder tu propia cola.",
+    long: "Una serpiente de luz recorre la grilla buscando núcleos magenta. Cada bocado la alarga y la hace más veloz. Un movimiento en falso y se devora a sí misma.",
+    cat: "ARCADE",
+    cover: "cover-snake",
+    color: "green",
+  },
 ];
 
 export const CATS: ("TODOS" | Category)[] = [
