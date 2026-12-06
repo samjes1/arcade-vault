@@ -1,6 +1,6 @@
 # SPEC 02 — Home: landing page de Arcade Vault
 
-> **Estado:** aprobado
+> **Estado:** implementado
 > **Depende de:** SPEC 01
 > **Fecha:** 2026-12-05
 > **Objetivo:** Crear la landing Home en `/` portando `references/templates/home-about/home.jsx` y mover la Biblioteca actual a `/biblioteca`.
