@@ -2,14 +2,15 @@
 
 export interface GameStats {
   score: number;
-  lives: number;
-  level: number;
+  lives?: number;
+  level?: number;
+  lines?: number;
 }
 
 export interface GameCallbacks {
   /** Solo cuando cambia algún valor (no por frame). */
   onStats: (s: GameStats) => void;
-  /** Vidas = 0, ~1 s después de dibujar GAME OVER en el canvas. */
+  /** Fin de partida, ~1 s después de dibujar GAME OVER en el canvas. */
   onGameOver: (s: GameStats) => void;
 }
 

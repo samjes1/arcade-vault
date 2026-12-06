@@ -20,7 +20,7 @@ interface GameCanvasProps {
   ref?: Ref<GameCanvasHandle>;
 }
 
-const FALLBACK_STATS: GameStats = { score: 0, lives: 0, level: 1 };
+const FALLBACK_STATS: GameStats = { score: 0 };
 
 /**
  * Canvas de juego real (SPEC 05). Ocupa todo `.crt-screen` (4:3); resolución lógica 800×600

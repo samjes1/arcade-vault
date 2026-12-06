@@ -16,8 +16,8 @@ import {
 import { GameCanvas, type GameCanvasHandle } from "@/components/game-canvas";
 import { useUser } from "@/components/user-provider";
 import type { Game } from "@/lib/games";
-import { getEngine } from "@/lib/games/registry";
-import type { GameEngineFactory, GameStats } from "@/lib/games/types";
+import { getEngine, type GameEntry } from "@/lib/games/registry";
+import type { GameStats } from "@/lib/games/types";
 
 interface Run {
   score: number;
@@ -80,9 +80,9 @@ const isTyping = (t: EventTarget | null) =>
 
 /** Reproductor: juego real si hay engine registrado (SPEC 05); si no, arena falsa (SPEC 01). */
 export function GamePlayer({ game }: { game: Game }) {
-  const factory = getEngine(game.id);
-  return factory ? (
-    <RealPlayer game={game} factory={factory} />
+  const entry = getEngine(game.id);
+  return entry ? (
+    <RealPlayer game={game} entry={entry} />
   ) : (
     <MockPlayer game={game} />
   );
@@ -92,10 +92,10 @@ export function GamePlayer({ game }: { game: Game }) {
 
 function RealPlayer({
   game,
-  factory,
+  entry,
 }: {
   game: Game;
-  factory: GameEngineFactory;
+  entry: GameEntry;
 }) {
   const { user } = useUser();
   const canvasRef = useRef<GameCanvasHandle>(null);
@@ -201,7 +201,7 @@ function RealPlayer({
       <CrtFrame title={game.title}>
         <GameCanvas
           ref={canvasRef}
-          factory={factory}
+          factory={entry.factory}
           onStats={onStats}
           onGameOver={onGameOver}
         />
@@ -229,7 +229,7 @@ function RealPlayer({
                 PULSA ESPACIO PARA EMPEZAR
               </div>
               <div className="mono mt-4 text-[11px] tracking-[0.16em] text-ink-dim">
-                ← → ROTAR · ↑ PROPULSAR · ESPACIO DISPARAR
+                {entry.controls}
               </div>
             </div>
           </button>
