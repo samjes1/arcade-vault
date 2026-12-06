@@ -1,6 +1,7 @@
-// Registro de engines de juegos reales (SPEC 05/08). Juego sin entrada → arena falsa de SPEC 01.
+// Registro de engines de juegos reales (SPEC 05/08/09). Juego sin entrada → arena falsa de SPEC 01.
 
 import { createAsteroidsGame } from "./asteroids";
+import { createBloqueBusterGame } from "./bloque-buster";
 import { createTetrominosGame } from "./tetrominos";
 import type { GameEngineFactory } from "./types";
 
@@ -18,6 +19,10 @@ export const GAME_ENGINES: Partial<Record<string, GameEntry>> = {
   tetrominos: {
     factory: createTetrominosGame,
     controls: "← → MOVER · ↑/X ROTAR · ↓ BAJAR · ESPACIO SOLTAR",
+  },
+  "bloque-buster": {
+    factory: createBloqueBusterGame,
+    controls: "← → O RATÓN MOVER",
   },
 };
 

@@ -52,6 +52,15 @@ export const FALLBACK_GAMES: Game[] = [
     cover: "cover-rocas",
     color: "yellow",
   },
+  {
+    id: "bloque-buster",
+    title: "BLOQUE BUSTER",
+    short: "Rebota la pelota y destruye muros de neón.",
+    long: "Pilota una nave-paleta y rebota un núcleo de plasma para pulverizar muros de bloques cromáticos. Cada nivel reorganiza la grilla en patrones imposibles. ¿Hasta dónde llegará tu racha?",
+    cat: "ARCADE",
+    cover: "cover-bricks",
+    color: "cyan",
+  },
 ];
 
 export const CATS: ("TODOS" | Category)[] = [
