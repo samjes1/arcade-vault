@@ -17,6 +17,7 @@ Estado (SPEC 01–10 implementadas): Home landing, biblioteca, detalle de juego,
 - `/spec-impl <NN-slug>` — implementa spec; crea rama `spec-NN-slug` (ver `specs/.spec-config.yml`: `AutoCreateBranch: true`, `AutoCommitSteps: false`). Al terminar marcar estado `implemented` en la spec.
 - `/add-game <carpeta started-games | descripción>` — skill propio: escribe spec de juego real (engine + fila catálogo + leaderboard). Solo spec; luego `/spec-impl`. Checklist de port y trampas en `.claude/skills/add-game/reference.md`.
 - `/frontend-design` — usar siempre para diseñar UI.
+- Sugerencias de juegos: cada vez que alguien sugiera un juego, añadirla/actualizarla en `references/game-suggestions-todo.md` (TODO con estados).
 - Skills `spec`/`spec-impl` vienen de [Klerith/fernando-skills](https://github.com/Klerith/fernando-skills) (`skills-lock.json`; copias en `.claude/skills/` y `.agents/skills/`).
 - PRs por spec, merge a `main`.
 
@@ -28,6 +29,13 @@ Estado (SPEC 01–10 implementadas): Home landing, biblioteca, detalle de juego,
 - `npm run format` — Prettier sobre todo el repo
 - `npm run db:link` / `db:push` / `db:types` — CLI Supabase: enlazar proyecto, aplicar migraciones remotas, regenerar `lib/supabase/database.types.ts` (correr tras cada migración)
 - No hay framework de tests configurado. Verificación visual vía MCP Playwright.
+
+## Agentes (`.claude/agents/`)
+
+- `game-planner` — planifica y decide qué juego nuevo encaja en la plataforma: analiza catálogo, huecos de categoría/color, viabilidad canvas y potencial de leaderboard; propone 3 candidatos puntuados, recomienda 1 y deja comando `/add-game` listo. No escribe código ni specs.
+  - Memoria persistente (`memory: project`) en `.claude/agent-memory/game-planner/MEMORY.md`: sugerencias previas + estado + preferencias; no repite sugerencias.
+  - Mantiene `references/game-suggestions-todo.md`.
+  - Uso: "usa game-planner para sugerir el próximo juego" → luego `/add-game` → `/spec-impl`.
 
 ## Hooks y MCP
 
