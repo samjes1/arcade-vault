@@ -80,6 +80,40 @@ export function collideAABB(a: Rect, b: Rect): boolean {
   );
 }
 
+/** Área de solape entre dos rectángulos (0 si no se tocan). */
+export function overlapArea(a: Rect, b: Rect): number {
+  const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+  const h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+  return w > 0 && h > 0 ? w * h : 0;
+}
+
+/**
+ * Rebote contra un bloque: elige el lado de impacto por la menor penetración
+ * en la dirección de avance, saca la pelota fuera del bloque y fuerza el signo
+ * de la velocidad de ese eje. Así no puede seguir dentro y romper los vecinos.
+ */
+export function bounceOffBlock(ball: Ball, block: Rect): void {
+  const penX =
+    ball.vx > 0 ? ball.x + ball.w - block.x : block.x + block.w - ball.x;
+  const penY =
+    ball.vy > 0 ? ball.y + ball.h - block.y : block.y + block.h - ball.y;
+  if (penX < penY) {
+    if (ball.vx > 0) {
+      ball.x = block.x - ball.w;
+      ball.vx = -Math.abs(ball.vx);
+    } else {
+      ball.x = block.x + block.w;
+      ball.vx = Math.abs(ball.vx);
+    }
+  } else if (ball.vy > 0) {
+    ball.y = block.y - ball.h;
+    ball.vy = -Math.abs(ball.vy);
+  } else {
+    ball.y = block.y + block.h;
+    ball.vy = Math.abs(ball.vy);
+  }
+}
+
 // --- Dibujo -------------------------------------------------------------
 
 const EDGE = 3; // grosor del borde interior oscuro

@@ -33,7 +33,7 @@ Es el tercer juego real y el primero con ratón y sonido, así que fija la conve
   - La pelota sale desde encima del centro del paddle en cuanto empieza la partida (sin saque manual), igual tras perder vida y al cambiar de nivel.
   - Rebote en paredes izquierda, derecha y techo forzando el signo de `vx`/`vy` y recolocando la pelota dentro.
   - Rebote en paddle si `vy > 0`, hay solape horizontal y el borde inferior de la pelota está entre `paddle.y` y `paddle.y + 14 + 8`: recoloca encima y `vy = −|vy|` (`vx` no cambia).
-  - Bloques `64×24`, rejilla 10×6 con origen `(80, 80)`; colisión AABB, máximo 1 bloque por frame: el bloque muere, `vy = −vy`, `+10` puntos, explosión.
+  - Bloques `64×24`, rejilla 10×6 con origen `(80, 80)`; colisión AABB, máximo 1 bloque por frame (el de mayor solape): el bloque muere, `+10` puntos, explosión, y la pelota rebota por el lado de impacto (menor penetración en la dirección de avance), recolocada fuera del bloque y con el signo de `vx` o `vy` forzado.
   - 5 niveles de `levels.js`: parrilla completa ×1.00, pirámide ×1.10, ajedrez ×1.21, filas con huecos ×1.33, marco + cruz ×1.46.
   - Al romper el último bloque: nivel siguiente (bloques nuevos, explosiones limpias, pelota recolocada; paddle, score y vidas se mantienen).
   - 3 vidas; pelota con `y > 600` resta 1 vida y se recoloca; con 0 vidas, game over.
@@ -172,7 +172,8 @@ public/games/bloque-buster/sounds/break-sound.mp3
 - [ ] Mover el ratón sobre el canvas centra el paddle en el cursor, también con el CRT redimensionado.
 - [ ] La pelota rebota en paredes laterales, techo y paddle, y suena `ball-bounce` en cada rebote.
 - [ ] El nivel 1 muestra la parrilla completa 10×6 con filas red/yellow/cyan/magenta/hotpink/green.
-- [ ] Romper un bloque suma exactamente 10 puntos, invierte `vy`, suena `break-sound` y dibuja una explosión de ~150 ms.
+- [ ] Romper un bloque suma exactamente 10 puntos, hace rebotar la pelota, suena `break-sound` y dibuja una explosión de ~150 ms.
+- [ ] Cada contacto de la pelota con bloques rompe un solo bloque, también en golpes laterales o en la junta entre dos bloques; la pelota no atraviesa la fila rompiendo vecinos.
 - [ ] Vaciar el nivel 1 carga el nivel 2 (pirámide) con NIVEL 2 en el HUD y la pelota un 10 % más rápida; score y vidas se mantienen.
 - [ ] Los niveles 3, 4 y 5 muestran ajedrez, filas con huecos y marco + cruz.
 - [ ] Dejar caer la pelota resta 1 vida (una pelotita menos en el HUD) y la pelota vuelve a salir del paddle.
@@ -200,6 +201,7 @@ public/games/bloque-buster/sounds/break-sound.mp3
 - **Sí:** `sort_order` 3, al final del catálogo. No altera el orden de los juegos existentes.
 - **Sí:** mecánicas idénticas al template (paddle 81 px, rebote sin ángulo, 1 bloque/frame, 5 niveles, 3 vidas, 10 pts). Port fiel.
 - **No:** ángulo de rebote según impacto en el paddle. Cambia el original.
+- **Sí:** corregir el rebote contra bloques respecto al original (bug reportado en la implementación). `vy = −vy` sin recolocar dejaba la pelota dentro del hueco y rompía los bloques vecinos en golpes laterales o en juntas; ahora un contacto = un bloque roto + rebote.
 - **Sí:** victoria tras nivel 5 termina la partida con `¡COMPLETADO!` y modal. Fiel al estado `win`; permite guardar puntaje.
 - **No:** bucle de niveles infinito.
 - **No:** selector de nivel en pausa. La pausa la da `game-player.tsx` y saltar niveles inflaría el leaderboard.

@@ -24,7 +24,7 @@ import {
   type Block,
   type Explosion,
   type Paddle,
-  collideAABB,
+  bounceOffBlock,
   createBall,
   createPaddle,
   drawBall,
@@ -33,6 +33,7 @@ import {
   drawPaddle,
   initBall,
   loadLevel,
+  overlapArea,
 } from "./entities";
 import { LEVELS } from "./levels";
 
@@ -173,9 +174,19 @@ export const createBloqueBusterGame: GameEngineFactory = (
       play(bounceSound);
     }
 
-    // Bloques: máximo uno por frame
+    // Bloques: máximo uno por frame, el de mayor solape (evita romper el vecino en juntas)
+    let hit: Block | null = null;
+    let hitArea = 0;
     for (const block of blocks) {
-      if (!block.alive || !collideAABB(ball, block)) continue;
+      if (!block.alive) continue;
+      const area = overlapArea(ball, block);
+      if (area > hitArea) {
+        hit = block;
+        hitArea = area;
+      }
+    }
+    if (hit) {
+      const block = hit;
       block.alive = false;
       explosions.push({
         x: block.x,
@@ -186,13 +197,12 @@ export const createBloqueBusterGame: GameEngineFactory = (
         elapsed: 0,
       });
       score += BLOCK_POINTS;
-      ball.vy = -ball.vy;
+      bounceOffBlock(ball, block);
       play(breakSound);
       if (blocks.every((b) => !b.alive)) {
         if (currentLevel < LEVELS.length) startLevel(currentLevel + 1);
         else finish("win");
       }
-      break;
     }
 
     // Explosiones
