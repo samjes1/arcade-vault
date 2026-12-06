@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useUser } from "@/components/user-provider";
-import { GAMES, seededScores, type ScoreRow } from "@/lib/games";
+import { seededScores, type Game, type ScoreRow } from "@/lib/games";
 
 const TOP_CLASS = ["top1", "top2", "top3"];
 const fmt = (n: number) => n.toLocaleString("es-ES");
@@ -23,11 +23,11 @@ function PodiumSlot({ row, place }: { row: ScoreRow; place: "gold" | "silver" | 
   );
 }
 
-export function HallOfFame() {
+export function HallOfFame({ games }: { games: Game[] }) {
   const { user } = useUser();
-  const [tab, setTab] = useState(GAMES[0].id);
+  const [tab, setTab] = useState(games[0].id);
   const rows = useMemo(() => seededScores(tab.length * 23 + 7, 12), [tab]);
-  const game = GAMES.find((g) => g.id === tab)!;
+  const game = games.find((g) => g.id === tab)!;
   const youRank = Math.floor(8 + (tab.length % 4));
   const youScore = (rows[5]?.score ?? 12399) - 2400;
 
@@ -39,7 +39,7 @@ export function HallOfFame() {
       </div>
 
       <div className="hall-tabs">
-        {GAMES.map((g) => (
+        {games.map((g) => (
           <button key={g.id} className={"chip" + (tab === g.id ? " active" : "")} onClick={() => setTab(g.id)}>
             {g.title}
           </button>

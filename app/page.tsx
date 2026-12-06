@@ -3,7 +3,7 @@ import { FeatureIcon } from "@/components/feature-icon";
 import { HomeSilhouettes } from "@/components/home-silhouettes";
 import { MiniCard } from "@/components/mini-card";
 import { RevealObserver } from "@/components/reveal-observer";
-import { GAMES } from "@/lib/games";
+import { getGames } from "@/lib/catalog";
 import {
   FAQS,
   FEATURES,
@@ -31,7 +31,8 @@ const TICK_DELAYS = [
 const TOP_WIDTHS = ["w-[100%]", "w-[84%]", "w-[68%]", "w-[52%]", "w-[36%]"];
 const TOP_CLASSES = [" top1", " top2", " top3", "", ""];
 
-export default function Home() {
+export default async function Home() {
+  const games = await getGames();
   return (
     <div className="home fade-in">
       <RevealObserver />
@@ -93,7 +94,7 @@ export default function Home() {
           <div className="section-rule" />
         </div>
         <div className="mini-rail">
-          {GAMES.slice(0, 6).map((g) => (
+          {games.slice(0, 6).map((g) => (
             <MiniCard key={g.id} game={g} />
           ))}
         </div>

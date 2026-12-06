@@ -48,7 +48,7 @@ export function GameCard({ game }: { game: Game }) {
         <div className="row">
           <div className="score-badge">
             <span>MEJOR PUNTUACIÓN</span>
-            <b>{game.best.toLocaleString("es-ES")}</b>
+            <b>—</b>
           </div>
           <button
             className={"btn " + BTN_COLOR[game.color]}

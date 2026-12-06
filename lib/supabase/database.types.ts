@@ -12,9 +12,70 @@ export type Database = {
   __InternalSupabase: {
     PostgrestVersion: "17.1"
   }
-  public: {
+  graphql_public: {
     Tables: {
       [_ in never]: never
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      graphql: {
+        Args: {
+          extensions?: Json
+          operationName?: string
+          query?: string
+          variables?: Json
+        }
+        Returns: Json
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+  public: {
+    Tables: {
+      games: {
+        Row: {
+          cat: string
+          color: string
+          cover: string
+          created_at: string
+          id: string
+          long: string
+          short: string
+          sort_order: number
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          cat: string
+          color: string
+          cover: string
+          created_at?: string
+          id: string
+          long: string
+          short: string
+          sort_order: number
+          title: string
+        }
+        Update: {
+          cat?: string
+          color?: string
+          cover?: string
+          created_at?: string
+          id?: string
+          long?: string
+          short?: string
+          sort_order?: number
+          title?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -149,6 +210,9 @@ export type CompositeTypes<
     : never
 
 export const Constants = {
+  graphql_public: {
+    Enums: {},
+  },
   public: {
     Enums: {},
   },
