@@ -11,7 +11,8 @@ const BTN_COLOR: Record<Game["color"], string> = {
   yellow: "yellow",
 };
 
-export function GameCard({ game }: { game: Game }) {
+/** `best`: mejor marca real del juego (SPEC 07); `undefined` → `—`. */
+export function GameCard({ game, best }: { game: Game; best?: number }) {
   const router = useRouter();
   const tiltRef = useRef<HTMLDivElement>(null);
   const href = `/juegos/${game.id}`;
@@ -48,7 +49,7 @@ export function GameCard({ game }: { game: Game }) {
         <div className="row">
           <div className="score-badge">
             <span>MEJOR PUNTUACIÓN</span>
-            <b>—</b>
+            <b>{best !== undefined ? best.toLocaleString("es-ES") : "—"}</b>
           </div>
           <button
             className={"btn " + BTN_COLOR[game.color]}

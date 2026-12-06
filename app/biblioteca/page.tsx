@@ -1,5 +1,8 @@
+import { Suspense } from "react";
 import { Library } from "@/components/library";
 import { getGames } from "@/lib/catalog";
+import type { Game } from "@/lib/games";
+import { getGameStats } from "@/lib/scores";
 
 export default async function BibliotecaPage() {
   const games = await getGames();
@@ -11,7 +14,15 @@ export default async function BibliotecaPage() {
           INSERTA UNA MONEDA PARA JUGAR <span className="blink">_</span>
         </div>
       </section>
-      <Library games={games} />
+      {/* Si Supabase falla, stats `null` se cachea pocos segundos (fuera del prerender) */}
+      <Suspense fallback={<Library games={games} stats={null} />}>
+        <LibraryWithStats games={games} />
+      </Suspense>
     </div>
   );
+}
+
+async function LibraryWithStats({ games }: { games: Game[] }) {
+  const stats = await getGameStats();
+  return <Library games={games} stats={stats} />;
 }

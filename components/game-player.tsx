@@ -9,6 +9,10 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import {
+  saveScore,
+  type SaveScoreResult,
+} from "@/app/juegos/[id]/jugar/actions";
 import { GameCanvas, type GameCanvasHandle } from "@/components/game-canvas";
 import { useUser } from "@/components/user-provider";
 import type { Game } from "@/lib/games";
@@ -48,6 +52,28 @@ function useNoKeyboard() {
   );
 }
 
+type SaveState =
+  | { status: "idle" | "saving" | "saved" }
+  | { status: "error"; message: string };
+
+const SAVE_ERRORS: Record<
+  Extract<SaveScoreResult, { ok: false }>["error"],
+  string
+> = {
+  invalid: "NOMBRE INVÁLIDO · 1–12 CARACTERES A-Z 0-9 _ -",
+  not_playable: "ESTE JUEGO NO GUARDA PUNTAJES",
+  not_configured: "GUARDADO NO DISPONIBLE AHORA",
+  db_error: "NO SE PUDO GUARDAR · INTÉNTALO DE NUEVO",
+};
+const NETWORK_ERROR = "SIN CONEXIÓN CON EL SERVIDOR · INTÉNTALO DE NUEVO";
+
+/** Mayúsculas, solo A-Z 0-9 espacio _ -, máx. 12 (igual que el CHECK de scores). */
+const sanitizeName = (v: string) =>
+  v
+    .toUpperCase()
+    .replace(/[^A-Z0-9 _-]/g, "")
+    .slice(0, 12);
+
 const isTyping = (t: EventTarget | null) =>
   t instanceof HTMLElement &&
   (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable);
@@ -71,13 +97,13 @@ function RealPlayer({
   game: Game;
   factory: GameEngineFactory;
 }) {
-  const { user, saveScore } = useUser();
+  const { user } = useUser();
   const canvasRef = useRef<GameCanvasHandle>(null);
   const lastStatsRef = useRef<GameStats | null>(null);
   const [started, setStarted] = useState(false);
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [save, setSave] = useState<SaveState>({ status: "idle" });
   const [finalScore, setFinalScore] = useState(0);
   const [customName, setCustomName] = useState<string | null>(null);
   const name = customName ?? user?.name ?? "INVITADO";
@@ -140,12 +166,26 @@ function RealPlayer({
     setStarted(false);
     setPaused(false);
     setOver(false);
-    setSaved(false);
+    setSave({ status: "idle" });
   };
 
-  const onSave = () => {
-    saveScore({ game: game.id, score: finalScore, name });
-    setSaved(true);
+  const onSave = async () => {
+    if (save.status === "saving" || save.status === "saved") return;
+    setSave({ status: "saving" });
+    try {
+      const res = await saveScore({
+        gameId: game.id,
+        name,
+        score: finalScore,
+      });
+      setSave(
+        res.ok
+          ? { status: "saved" }
+          : { status: "error", message: SAVE_ERRORS[res.error] },
+      );
+    } catch {
+      setSave({ status: "error", message: NETWORK_ERROR });
+    }
   };
 
   return (
@@ -202,10 +242,7 @@ function RealPlayer({
       {over && (
         <GameOverModal
           score={finalScore}
-          name={name}
-          saved={saved}
-          onNameChange={setCustomName}
-          onSave={onSave}
+          save={{ name, state: save, onNameChange: setCustomName, onSave }}
           onRestart={restart}
         />
       )}
@@ -216,14 +253,11 @@ function RealPlayer({
 // ── Arena falsa (SPEC 01, sin cambios de comportamiento) ──────────────────────
 
 function MockPlayer({ game }: { game: Game }) {
-  const { user, saveScore } = useUser();
+  const { user } = useUser();
   const [run, setRun] = useState<Run>(INITIAL_RUN);
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);
-  const [saved, setSaved] = useState(false);
-  // null = el jugador no editó sus iniciales → usar el usuario (hidratado tras montar) o INVITADO
-  const [customName, setCustomName] = useState<string | null>(null);
-  const name = customName ?? user?.name ?? "INVITADO";
+  const name = user?.name ?? "INVITADO";
 
   // ticker de puntuación falsa (solo en cliente)
   useEffect(() => {
@@ -242,12 +276,6 @@ function MockPlayer({ game }: { game: Game }) {
     setRun(INITIAL_RUN);
     setPaused(false);
     setOver(false);
-    setSaved(false);
-  };
-
-  const onSave = () => {
-    saveScore({ game: game.id, score: run.score, name });
-    setSaved(true);
   };
 
   return (
@@ -272,16 +300,8 @@ function MockPlayer({ game }: { game: Game }) {
         {paused && <PauseOverlay />}
       </CrtFrame>
 
-      {over && (
-        <GameOverModal
-          score={run.score}
-          name={name}
-          saved={saved}
-          onNameChange={setCustomName}
-          onSave={onSave}
-          onRestart={restart}
-        />
-      )}
+      {/* Juego demo (SPEC 07): sin input ni GUARDAR */}
+      {over && <GameOverModal score={run.score} onRestart={restart} />}
     </div>
   );
 }
@@ -373,21 +393,25 @@ function PauseOverlay({
   );
 }
 
+interface SaveControls {
+  name: string;
+  state: SaveState;
+  onNameChange: (n: string) => void;
+  onSave: () => void;
+}
+
+/** Modal FIN DEL JUEGO. Sin `save` (juego demo) no hay input ni GUARDAR. */
 function GameOverModal({
   score,
-  name,
-  saved,
-  onNameChange,
-  onSave,
+  save,
   onRestart,
 }: {
   score: number;
-  name: string;
-  saved: boolean;
-  onNameChange: (n: string) => void;
-  onSave: () => void;
+  save?: SaveControls;
   onRestart: () => void;
 }) {
+  const state = save?.state;
+  const saving = state?.status === "saving";
   return (
     <div className="modal-bd">
       <div
@@ -399,22 +423,52 @@ function GameOverModal({
         <h2 id="game-over-title">FIN DEL JUEGO</h2>
         <div className="final-label">PUNTUACIÓN FINAL</div>
         <div className="final">{score.toLocaleString("es-ES")}</div>
-        {!saved ? (
-          <div className="input-row">
-            <input
-              value={name}
-              onChange={(e) =>
-                onNameChange(e.target.value.toUpperCase().slice(0, 10))
-              }
-              placeholder="TUS INICIALES"
-              aria-label="Tus iniciales"
-            />
-            <button className="btn yellow" onClick={onSave}>
-              GUARDAR PUNTUACIÓN
-            </button>
+        {!save ? (
+          <div className="mono mt-5 text-[11px] tracking-[0.16em] text-ink-dim">
+            ▸ DEMO: ESTE PUNTAJE NO SE GUARDA
           </div>
-        ) : (
+        ) : state?.status === "saved" ? (
           <div className="toast-saved">▸ PUNTUACIÓN GUARDADA_</div>
+        ) : (
+          <>
+            <form
+              className="input-row"
+              onSubmit={(e) => {
+                e.preventDefault();
+                save.onSave();
+              }}
+            >
+              <input
+                value={save.name}
+                onChange={(e) =>
+                  save.onNameChange(sanitizeName(e.target.value))
+                }
+                maxLength={12}
+                disabled={saving}
+                placeholder="TUS INICIALES"
+                aria-label="Tus iniciales"
+              />
+              <button
+                type="submit"
+                className="btn yellow disabled:cursor-wait disabled:opacity-60"
+                disabled={saving}
+              >
+                {saving
+                  ? "GUARDANDO…"
+                  : state?.status === "error"
+                    ? "REINTENTAR"
+                    : "GUARDAR PUNTUACIÓN"}
+              </button>
+            </form>
+            {state?.status === "error" && (
+              <div
+                role="alert"
+                className="mono neon-magenta text-[11px] tracking-[0.12em]"
+              >
+                ▸ {state.message}
+              </div>
+            )}
+          </>
         )}
         <div className="actions">
           <button className="btn" onClick={onRestart}>

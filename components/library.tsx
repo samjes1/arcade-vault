@@ -3,15 +3,25 @@
 import { useMemo, useState } from "react";
 import { GameCard } from "@/components/game-card";
 import { CATS, type Game } from "@/lib/games";
+import type { GameStat } from "@/lib/scores";
 
-export function Library({ games }: { games: Game[] }) {
+export function Library({
+  games,
+  stats,
+}: {
+  games: Game[];
+  /** `null` = no disponible: las cards muestran `—`. */
+  stats: Record<string, GameStat> | null;
+}) {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<(typeof CATS)[number]>("TODOS");
 
   const filtered = useMemo(
     () =>
       games.filter(
-        (g) => (cat === "TODOS" || g.cat === cat) && g.title.toLowerCase().includes(q.toLowerCase()),
+        (g) =>
+          (cat === "TODOS" || g.cat === cat) &&
+          g.title.toLowerCase().includes(q.toLowerCase()),
       ),
     [games, q, cat],
   );
@@ -30,7 +40,11 @@ export function Library({ games }: { games: Game[] }) {
         </div>
         <div className="av-chips">
           {CATS.map((c) => (
-            <button key={c} className={"chip" + (cat === c ? " active" : "")} onClick={() => setCat(c)}>
+            <button
+              key={c}
+              className={"chip" + (cat === c ? " active" : "")}
+              onClick={() => setCat(c)}
+            >
               {c}
             </button>
           ))}
@@ -39,11 +53,13 @@ export function Library({ games }: { games: Game[] }) {
 
       <div className="av-grid">
         {filtered.map((g) => (
-          <GameCard key={g.id} game={g} />
+          <GameCard key={g.id} game={g} best={stats?.[g.id]?.best} />
         ))}
         {filtered.length === 0 && (
           <div className="col-span-full p-20 text-center text-ink-faint">
-            <div className="pixel mb-3 text-sm text-magenta">NO HAY RESULTADOS</div>
+            <div className="pixel mb-3 text-sm text-magenta">
+              NO HAY RESULTADOS
+            </div>
             <div>Intenta otra búsqueda o categoría.</div>
           </div>
         )}

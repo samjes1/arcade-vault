@@ -198,6 +198,11 @@ components/user-provider.tsx          (modificado)
 - **No:** Server Action de lectura para la fila propia.
 - **Sí:** degradado "RANKING NO DISPONIBLE" / `—` / error al guardar. Mismo criterio que SPEC 06: build y navegación nunca dependen de Supabase.
 - **Sí:** vistas con `security_invoker = true`. Respetan RLS del usuario que consulta.
+- **Sí:** `export const instant = false` en `app/juegos/[id]/page.tsx`. Cambio durante la implementación: Next 16 marcaba en consola `params` fuera de `<Suspense>` (aviso previo, mismo caso que Jugar en SPEC 05); con `<Suspense>` el `notFound()` podría responder 200 en vez de 404.
+- **Sí:** ranking y stat-strip de Detalle dentro de `<Suspense>`. Cambio durante la implementación: la rama `null` usa `cacheLife("seconds")`, que Next excluye del prerender.
+- **Sí:** `getGameStat(gameId)` en `lib/scores.ts` para el stat-strip de Detalle (`getGameStats()` queda para Biblioteca). Cambio durante la implementación: con Supabase caído o sin env, la caché corta de `getGameStats()` compartida por las 8 páginas `/juegos/[id]` hacía que el build imprimiera "Unexpected cache miss after cache warming phase"; con clave por juego desaparece y además lee 1 fila en vez de 8.
+- **No:** cambios en Home (`app/page.tsx`). Cambio durante la implementación: su preview usa `MiniCard` (cover, título, categoría), que nunca mostró mejor marca; el `best` real queda en las `GameCard` de Biblioteca.
+- **Sí:** helper `formatScoreDate` en `lib/games.ts`. Cambio durante la implementación: lo usan servidor (`lib/scores.ts`) y cliente ("TU MEJOR MARCA"); `lib/scores.ts` no es importable en cliente.
 
 ## Riesgos
 
